@@ -256,8 +256,14 @@ export function startStdioServer(snapshotLoader = loadSnapshot) {
     }
   }
 
+  const MAX_BUFFER_BYTES = 2 * 1024 * 1024;
   process.stdin.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)]);
+    if (buffer.length > MAX_BUFFER_BYTES) {
+      buffer = Buffer.alloc(0);
+      send({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Frame exceeds 2MB safety bound' } });
+      return;
+    }
     processBuffer();
   });
 }
