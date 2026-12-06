@@ -1,0 +1,38 @@
+{
+  "name": "solana-perps-funding-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency Solana Mainnet perps funding, basis & prediction-market event-risk pre-trade guard with MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "perps-guard": "./bin/perps-guard.mjs"
+  },
+  "exports": {
+    ".": "./lib/guard.mjs",
+    "./mcp": "./mcp/server.mjs"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "mcp": "node mcp/server.mjs",
+    "check": "node --check lib/guard.mjs && node --check scripts/collect.mjs && node --check mcp/server.mjs && node --check bin/perps-guard.mjs && node --check docs/app.js",
+    "test": "node --test tests/guard.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "perpetuals",
+    "funding-rate",
+    "prediction-markets",
+    "risk-engine",
+    "mcp",
+    "jupiter-perps",
+    "drift"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xgbtxy/solana-perps-funding-guard.git"
+  },
+  "homepage": "https://xgbtxy.github.io/solana-perps-funding-guard/"
+}

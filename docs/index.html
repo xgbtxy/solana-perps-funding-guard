@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solana Perps Funding Guard — Live L1, Funding &amp; Prediction-Market Risk Terminal</title>
+  <meta name="description" content="Zero-dependency Solana Mainnet L1 perps funding, basis dislocation, JLP Pool custody health, and prediction-market event-risk divergence terminal with MCP server." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SG</div>
+      <div>
+        <h1>Solana Perps Funding Guard</h1>
+        <p class="subtitle">Keyless Pre-Trade Risk Engine · Solana Mainnet L1 · Perps Funding &amp; Basis · Prediction-Market Divergence · MCP</p>
+      </div>
+    </div>
+    <div class="status-badges">
+      <span id="badge-slot" class="badge badge-live">Slot: Loading…</span>
+      <span id="badge-freshness" class="badge badge-neutral">Freshness: —</span>
+      <a class="badge badge-link" href="./data/snapshot.json" target="_blank" rel="noopener">snapshot.json</a>
+      <a class="badge badge-link" href="https://github.com/xgbtxy/solana-perps-funding-guard" target="_blank" rel="noopener">GitHub MIT</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Key Live Metrics">
+      <article class="kpi-card">
+        <div class="kpi-label">Jupiter JLP Pool On-Chain AUM</div>
+        <div id="kpi-jlp-aum" class="kpi-value accent-green">—</div>
+        <div id="kpi-jlp-sub" class="kpi-sub">6 verified L1 custodies</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Tracked Solana Perps OI</div>
+        <div id="kpi-total-oi" class="kpi-value">—</div>
+        <div id="kpi-total-vol" class="kpi-sub">24h Vol: —</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Live Markets / Venues</div>
+        <div id="kpi-markets" class="kpi-value">—</div>
+        <div id="kpi-exchanges" class="kpi-sub">Solana Mainnet DEX Perps</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Pre-Trade Risk Alerts</div>
+        <div id="kpi-alerts" class="kpi-value accent-amber">—</div>
+        <div id="kpi-verdicts" class="kpi-sub">BLOCK / CAUTION / SAFE</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Prediction Markets Linked</div>
+        <div id="kpi-pm-count" class="kpi-value accent-purple">—</div>
+        <div id="kpi-pm-div" class="kpi-sub">Cross-Market Divergence: —</div>
+      </article>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="charts-grid" aria-label="Visualizations">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Extreme Annualized Funding APR (%) — Top 12</h2>
+          <span class="panel-tag">8h rate × 1095</span>
+        </div>
+        <div id="chart-funding" class="chart-wrap"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Mark-vs-Index Basis Dislocation — Top 10</h2>
+          <span class="panel-tag">|Basis %| vs Risk Score</span>
+        </div>
+        <div id="chart-basis" class="chart-wrap"></div>
+      </article>
+    </section>
+
+    <!-- Interactive Risk Table -->
+    <section class="panel" aria-label="Solana Perps Funding and Basis Table">
+      <div class="panel-header wrap">
+        <div>
+          <h2>Solana Perps Pre-Trade Risk Scanner</h2>
+          <p class="panel-desc">Deterministic 0–100 score combining funding crowding, basis dislocation, OI/spread liquidity, and sticky turnover.</p>
+        </div>
+        <div class="actions">
+          <button id="btn-export-csv" class="btn" type="button">Export CSV</button>
+          <button id="btn-export-json" class="btn" type="button">Export JSON</button>
+          <button id="btn-share-url" class="btn btn-accent" type="button">Share URL</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input id="filter-search" type="search" placeholder="Search symbol or base (e.g. SOL, BTC, ETH)…" aria-label="Search markets" />
+        <select id="filter-exchange" aria-label="Filter by exchange">
+          <option value="ALL">All Solana Venues</option>
+        </select>
+        <select id="filter-verdict" aria-label="Filter by risk verdict">
+          <option value="ALL">All Verdicts</option>
+          <option value="BLOCK">BLOCK (≥65)</option>
+          <option value="CAUTION">CAUTION (35–64)</option>
+          <option value="SAFE">SAFE (0–34)</option>
+        </select>
+        <select id="filter-min-oi" aria-label="Filter by minimum open interest">
+          <option value="0">Min OI: Any</option>
+          <option value="10000">Min OI: $10K+</option>
+          <option value="100000">Min OI: $100K+</option>
+          <option value="1000000">Min OI: $1M+</option>
+        </select>
+        <select id="filter-sort" aria-label="Sort markets">
+          <option value="riskScore">Sort: Risk Score ↓</option>
+          <option value="absFunding">Sort: |Funding APR| ↓</option>
+          <option value="absBasis">Sort: |Basis %| ↓</option>
+          <option value="openInterestUsd">Sort: Open Interest ↓</option>
+          <option value="volume24hUsd">Sort: 24h Volume ↓</option>
+        </select>
+        <span id="filter-count" class="filter-count">0 markets</span>
+      </div>
+
+      <div id="audit-drawer" class="audit-drawer hidden" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Venue</th>
+              <th class="num">Last / Index</th>
+              <th class="num">Funding APR</th>
+              <th class="num">Basis %</th>
+              <th class="num">Open Interest</th>
+              <th class="num">24h Vol</th>
+              <th class="num">Score</th>
+              <th>Verdict</th>
+              <th>Crowding / Flags</th>
+            </tr>
+          </thead>
+          <tbody id="markets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Prediction Market Divergence & Solana L1 On-Chain Health -->
+    <section class="split-grid">
+      <article class="panel" aria-label="Prediction Market Event-Risk Divergence">
+        <div class="panel-header wrap">
+          <div>
+            <h2>Perp vs Prediction-Market Event Divergence</h2>
+            <p class="panel-desc">Cross-checks Solana perp crowding against live Polymarket Gamma macro/crypto probabilities.</p>
+          </div>
+          <div class="pill-group" role="group" aria-label="Select reference asset">
+            <button class="pill active" data-asset="BTC" type="button">BTC</button>
+            <button class="pill" data-asset="SOL" type="button">SOL</button>
+            <button class="pill" data-asset="ETH" type="button">ETH</button>
+          </div>
+        </div>
+        <div id="divergence-banner" class="divergence-banner"></div>
+        <div id="pm-list" class="pm-list"></div>
+      </article>
+
+      <article class="panel" aria-label="Solana Mainnet L1 On-Chain Verification">
+        <div class="panel-header">
+          <h2>Solana Mainnet L1 Program &amp; JLP Custody Health</h2>
+          <span id="l1-epoch-tag" class="panel-tag">Epoch —</span>
+        </div>
+        <div id="l1-programs" class="programs-grid"></div>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Custody Account</th>
+                <th>Type</th>
+                <th class="num">Vault Reserve</th>
+                <th>Pool</th>
+              </tr>
+            </thead>
+            <tbody id="custodies-tbody"></tbody>
+          </table>
+        </div>
+        <p id="l1-decode-note" class="decode-note"></p>
+      </article>
+    </section>
+
+    <!-- MCP One-Click Integration Card -->
+    <section class="panel mcp-panel" aria-label="MCP Server Integration">
+      <div class="panel-header wrap">
+        <div>
+          <h2>Zero-Dependency MCP Server (4 Read-Only Keyless Tools)</h2>
+          <p class="panel-desc">Plug directly into Claude Desktop, Cursor, or any JSON-RPC 2.0 stdio agent for pre-trade Solana perp risk checks.</p>
+        </div>
+        <button id="btn-copy-mcp" class="btn btn-accent" type="button">Copy MCP Config</button>
+      </div>
+      <div class="tool-chips">
+        <span class="chip">audit_solana_perp_market</span>
+        <span class="chip">list_extreme_funding_alerts</span>
+        <span class="chip">compare_prediction_hedge</span>
+        <span class="chip">get_solana_perps_snapshot_health</span>
+      </div>
+      <div class="code-grid">
+        <pre id="mcp-config-code" class="code-block">{
+  "mcpServers": {
+    "solana-perps-funding-guard": {
+      "command": "node",
+      "args": ["mcp/server.mjs"]
+    }
+  }
+}</pre>
+        <pre class="code-block"># CLI Quickstart (Node 20+, zero npm install)
+node bin/perps-guard.mjs audit SOL --side LONG
+node bin/perps-guard.mjs alerts --limit 10 --min-oi 10000
+node bin/perps-guard.mjs hedge BTC
+node bin/perps-guard.mjs health</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Solana Perps Funding Guard · MIT License · 100% Read-Only &amp; Keyless · Live Solana Mainnet RPC + CoinGecko Derivatives + Polymarket Gamma</span>
+    <span id="footer-ts">Snapshot: —</span>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.xgbtxy/solana-perps-funding-guard",
+  "description": "Read-only Solana perps funding, basis, JLP L1 & prediction-market risk guard MCP.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/xgbtxy/solana-perps-funding-guard",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "solana-perps-funding-guard",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
