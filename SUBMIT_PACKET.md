@@ -12,6 +12,7 @@ Use the fields below directly on `hackathons.solana.com` (Pitch Video = Optional
 - **GitHub Repository (MIT)**: `https://github.com/xgbtxy/solana-perps-funding-guard`
 - **Live Interactive Terminal**: `https://xgbtxy.github.io/solana-perps-funding-guard/`
 - **Live Data Snapshot JSON**: `https://xgbtxy.github.io/solana-perps-funding-guard/data/snapshot.json`
+- **Official MCP Registry (Verified Live)**: `https://registry.modelcontextprotocol.io/v0.1/servers?search=solana-perps-funding-guard` (`io.github.xgbtxy/solana-perps-funding-guard`, `.mcpb` bundle)
 
 ## Problem & Solution (Copy-Paste Description)
 Solana perpetual traders and autonomous trading agents routinely enter leveraged positions into crowded funding regimes, dislocated mark-vs-index bases, or imminent macro/crypto binary events without a unified pre-trade safety check.

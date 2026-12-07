@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.2",
+  "name": "solana-perps-funding-guard-mcp",
+  "display_name": "Solana Perps Funding Guard MCP",
+  "version": "1.0.0",
+  "description": "Read-only Solana perps funding, basis, JLP L1 & prediction-market risk guard MCP.",
+  "author": {
+    "name": "xgbtxy",
+    "url": "https://github.com/xgbtxy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xgbtxy/solana-perps-funding-guard"
+  },
+  "homepage": "https://xgbtxy.github.io/solana-perps-funding-guard/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp/server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/mcp/server.mjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "audit_solana_perp_market",
+      "description": "Audit a Solana perpetual contract for funding rate APR, mark-vs-index basis dislocation, open interest, leverage squeeze risk score (0-100), and deterministic SAFE/CAUTION/BLOCK verdict."
+    },
+    {
+      "name": "list_extreme_funding_alerts",
+      "description": "List top Solana perpetual markets with extreme annualized funding rates, basis spreads, or elevated pre-trade risk scores."
+    },
+    {
+      "name": "compare_prediction_hedge",
+      "description": "Compare Solana perp funding/basis posture against live prediction-market implied probabilities to detect cross-market event-risk divergence."
+    },
+    {
+      "name": "get_solana_perps_snapshot_health",
+      "description": "Return live Solana Mainnet L1 RPC slot, Jupiter JLP Pool AUM & custody count, Drift/Jupiter program liveness, and snapshot freshness age."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

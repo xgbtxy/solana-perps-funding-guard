@@ -5,6 +5,7 @@
 
 **Live Terminal**: https://xgbtxy.github.io/solana-perps-funding-guard/  
 **Live Snapshot JSON**: https://xgbtxy.github.io/solana-perps-funding-guard/data/snapshot.json  
+**Official MCP Registry**: https://registry.modelcontextprotocol.io/v0.1/servers?search=solana-perps-funding-guard  
 **Daily Brief**: [`docs/data/daily-brief.md`](./docs/data/daily-brief.md)
 
 Zero-dependency, read-only, keyless **pre-trade risk engine, live web terminal, and JSON-RPC 2.0 MCP server** for **Solana Perpetuals & Prediction Markets**.
