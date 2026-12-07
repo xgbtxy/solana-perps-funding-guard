@@ -103,3 +103,7 @@ Add to Claude Desktop, Cursor, or any MCP stdio client:
 ## License
 
 MIT © 2026 xgbtxy
+## Related Live AI Cost & x402 Tools
+
+- **TokenRadar** — Free 12-model LLM cost calculator & 3s BSC self-service audit: https://xgbtxy.github.io/tokenradar/
+- **cf-x402-mcp** — Pay-per-call ($0.01 Base USDC) live x402 MCP endpoint: https://cf-x402-mcp.yan8925298.workers.dev/.well-known/x402
